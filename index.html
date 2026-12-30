@@ -63,6 +63,9 @@ legend{font-weight:700}
 .warn{background:#fff0ea;border:2px solid var(--coral);border-radius:1rem;padding:.2rem 1rem .6rem;margin-bottom:1rem}
 .warn h3{margin-top:.7rem;color:#8a1747}.warn ul{padding-left:1.2rem;margin:.4rem 0}.warn li{margin:.3rem 0}
 summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-items:center;gap:.4rem}summary::before{content:"+"}details[open] summary::before{content:"−"}
+.thumb{display:block;width:100%;max-width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin:0 0 .5rem}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.saved{border-top:1px solid #cde;padding-top:.75rem;margin-top:.75rem}
+.box{display:block;margin:1.25rem 0}.box summary{font-weight:700;cursor:pointer;min-height:2.5rem}.box fieldset{border:0;padding:0;margin:.5rem 0}.chk{display:block;padding:.35rem 0}.box textarea,.box input:not([type=checkbox]){width:100%;box-sizing:border-box;font:inherit}
 </style>
 </head>
 <body>
@@ -85,7 +88,7 @@ summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-ite
 </main>
 <dialog id="dlg"></dialog>
 <script>
-const VERSION='1.4.0', KEY='urlaubsplaner-v1';
+const VERSION='2.0.0', KEY='urlaubsplaner-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const SEARCH={place:'Mallorca',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3};
 const STAYS=[
@@ -134,7 +137,30 @@ Touristensteuer kommt je nach Gemeinde dazu, Betrag nicht geprüft.`,
  {id:'c5',name:'Citroën C5 Aircross o. ä. (Noleggiare), SUV',details:'5 Sitze, Schaltung, freie km, 4 Koffer.',price:529,deposit:0,note:'Kaution und Selbstbeteiligung noch nicht geprüft, daher hier nicht eingerechnet.'},
  {id:'espace',name:'Renault Espace o. ä. (Noleggiare), 7 Sitze',details:'7 Sitze, Schaltung, freie km, 5 Koffer.',price:2028,deposit:0,note:'Kaution noch nicht geprüft, daher hier nicht eingerechnet.'}],
  stays:[{id:'mandello',sleeps:6,name:'Wohnung am See, Mandello del Lario (Airbnb)',details:'5,0 Sterne (26), Superhost. 3 Schlafzimmer (teils nur per Vorhang getrennt), 2 Bäder, Aufzug, Supermarkt in der Nähe, Bahnhof 10 Minuten. Kostenlos stornierbar vor dem 10.04.2027.',price:4262,link:'https://www.airbnb.de/rooms/1471640689970720573?check_in=2027-05-10&check_out=2027-05-21&adults=4&children=1',note:'Zwei Ebenen, kein CO-Melder. Babybett und Hochstuhl beim Gastgeber anfragen. Parken kostenlos in der Nähe, nicht auf dem Grundstück.'}]};
+const RHO={id:'rho',name:'Rhodos',dates:'10.05. bis 21.05.2027',people:'Unterkunft für 4 Erwachsene und 1 Kind (3 Jahre)',bags:0,tickets:3,basePax:3,flight:'bag',car:'duster',stay:'stegna',
+ search:{place:'Stegna, Rhodos',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3},
+ tips:`! Waldbrände: Das Auswärtige Amt warnt. Notfallwarnungen aufs Handy (Cell Broadcast) einschalten und Sperrungen befolgen.
+! Kindersitz: Pflicht bis 1,35 m Körpergröße. Beim Vermieter vorab mitbestellen.
+! Kleinkind: Am Meer und an jedem Pool nie unbeaufsichtigt lassen.
+! Notruf: 112.
+Klimagebühr: Kommt zum Preis dazu, im Mai für eine Ferienwohnung grob 8 € pro Nacht (ca. 88 €), für Villen bis 15 € pro Nacht (ca. 165 €). Genauen Betrag beim Gastgeber erfragen.
+Ärzte: Gesundheitszentrum in Archangelos, etwa 3 km von Stegna, Tel. +30 22440 22400. Krankenhaus in Rhodos-Stadt, etwa 30 km.
+Im Auto ist Rauchen verboten, wenn Kinder unter 12 mitfahren.
+Toilettenpapier gehört oft in den Eimer, nicht in die Toilette.`,
+ info:'Preisstand 30.12.2026. Flüge von check24, Mietwagen von Rentalcars, Unterkunft von Airbnb. Ohne Klimagebühr, Sprit und die Flüge der anderen zwei. Ein All-inclusive-Vergleich für Rhodos fehlt noch.',link:'',
+ flights:[
+ {id:'bag',name:'Ab Düsseldorf, mit Aufgabegepäck',times:'Hin 14:10 bis 18:30 (Eurowings), zurück 12:50 bis 15:35 nach Weeze (Transavia)',price:1004.97,bag:0,fee:0,note:'Rückflug landet in Weeze, nicht in Düsseldorf. Wie viele Koffer enthalten sind, vor der Buchung prüfen.'},
+ {id:'small',name:'Ab Düsseldorf, nur kleine Tasche',times:'Hin 14:10 bis 18:30, zurück 12:50 bis 15:35 nach Weeze',price:686.97,bag:0,fee:0,note:'Rückflug landet in Weeze.'},
+ {id:'dus',name:'Hin und zurück Düsseldorf, mit Aufgabegepäck',times:'Hin 14:10 bis 18:30 (Eurowings), zurück 06:00 bis 11:50 (Aegean)',price:1244.97,bag:0,fee:0,note:'Rückflug dauert fast 7 Stunden. Bei früher Abreise Mietwagen-Zeiten neu prüfen.'}],
+ cars:[
+ {id:'duster',name:'Dacia Duster o. ä. (Budget), SUV',details:'5 Sitze, Schaltung, freie km, 4 Koffer, Schalter im Terminal. Kostenlos stornierbar bis 48 Stunden vorher. 10.05. 19:00 bis 21.05. 10:30.',price:427.67,deposit:1266,note:'Kaution auf Kredit- oder Debitkarte des Hauptfahrers, kein Bargeld.'},
+ {id:'tipo',name:'Fiat Tipo Cross o. ä. (Goldcar)',details:'5 Sitze, Schaltung, freie km, 3 Koffer, Shuttlebus.',price:209,deposit:0,note:'Kaution noch nicht geprüft, daher hier nicht eingerechnet.'}],
+ stays:[
+ {id:'stegna',sleeps:5,name:'Ferienhaus in Strandnähe, Stegna (Airbnb)',details:'5,0 Sterne (53), Superhost. 2 Schlafzimmer und Schlafcouch, 1 Bad, kein Pool, eingezäunter Gemeinschaftsgarten, 200 m zum Strand, Tavernen und Minimärkte zu Fuß. Kostenlos stornierbar vor dem 10.04.2027.',price:1408,link:'https://www.airbnb.de/rooms/43253227?check_in=2027-05-10&check_out=2027-05-21&adults=4&children=1',note:'Genau für 5 Personen, also eng. Treppen nötig, kein CO-Melder. Eine Bewertung bemängelt eine durchgelegene Hochbett-Matratze.'},
+ {id:'sunstone',sleeps:6,name:'Villa mit Pool, Kolymbia (Airbnb)',details:'5,0 Sterne (7), Superhost. 3 Schlafzimmer, 2 Bäder, Parkplatz. Supermärkte und Apotheken im Ort.',price:3465,link:'https://www.airbnb.de/rooms/1688328998504237683?check_in=2027-05-10&check_out=2027-05-21&adults=4&children=1',note:'Pool ohne Tor oder Zaunschloss, für ein Kleinkind riskant. Außenkameras, kein CO-Melder. Stornierung nur eingeschränkt. Gäste nennen ein Auto unverzichtbar.'}]};
 const WEATHER={
+ rho:{rows:[['Tagsüber','ca. 25 °C'],['Nachts','15 bis 18 °C'],['Meer','19 bis 20 °C'],['Sonne','etwa 10 Stunden am Tag'],['Niederschlag im Mai','ca. 30 mm'],['Regentage im Mai','etwa 2']],
+  hint:'Das wärmste und trockenste der drei Ziele. Sonnenschutz fürs Kind einpacken.',links:[['wetter.de','https://www.wetter.de/klima/europa/griechenland/rhodos-r44/mai.html'],['klimatabelle.info','https://www.klimatabelle.info/europa/griechenland/rhodos/mai']]},
  pmi:{rows:[['Tagsüber','ca. 23 °C'],['Nachts','ca. 14 °C'],['Meer','17 bis 18 °C'],['Sonne','9 bis 10 Stunden am Tag'],['Regentage im Mai','4 bis 5']],
   hint:'Zum Baden noch frisch. Sonnenschutz und für abends eine leichte Jacke einpacken.',links:[['reise-klima.de','https://reise-klima.de/klima/mallorca/mai'],['mallorca.com','https://www.mallorca.com/de/wetter/mallorca-wetter-mai']]},
  como:{rows:[['Tagsüber','20 bis 23 °C'],['Nachts','ca. 14 °C'],['Seewasser','ca. 17 °C'],['Niederschlag im Mai','90 bis 105 mm'],['Regentage im Mai','bis zu 12']],
@@ -144,7 +170,7 @@ function weatherHtml(t){
  return `<h3>Wetter Mitte Mai</h3><div class="ticket"><div class="top" style="padding-top:.4rem"><dl>${w.rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p style="margin:.6rem 0 0">${w.hint}</p>
  <p class="muted">Langjährige Durchschnittswerte, keine Vorhersage. Quellen: ${w.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(', ')}</p></div></div>`;
 }
-SEED.trips.push(COMO);
+SEED.trips.push(COMO,RHO);
 const HOTELS=[
  {name:'Blau Punta Reina, Cala Mandia',pack:2118,room:1927,roomInfo:'Superior-Doppelzimmer mit Balkon, kostenlos stornierbar bis 26.04.2027.',packInfo:'Doppelzimmer, „günstig stornierbar“.',
   owner:'Familienunternehmen: Blau Hotels gehört zur Gruppe Roxa der mallorquinischen Familie Rosselló.',kids:'Miniclub, Wasserpark, Piratenschiff-Pool, Planschbecken, Spielplatz, Babybrei auf Wunsch. Große Anlage mit rund 800 Zimmern.',
@@ -160,13 +186,13 @@ function compareHtml(t,flights,bags,fee,car){
  const villas=t.stays.filter(h=>h.price).map(h=>`<dt>${esc(h.name)}</dt><dd>${eur(flights+bags+fee+h.price+car)}</dd>`).join('');
  const card=h=>{const sum=h.pack+h.room;return `<div class="ticket"><div class="top"><h2 style="font-size:1.2rem">${esc(h.name)}</h2>
   <dl><dt>Flug und Hotel, 2 Erwachsene + Kind</dt><dd>${eur(h.pack)}</dd><dt>Zweites Zimmer, 2 Erwachsene, ohne Flug</dt><dd>${h.room?eur(h.room):'nicht geprüft'}</dd>
-  ${h.room?`<dt><b>Zusammen, 5 Personen</b></dt><dd><b>${eur(sum)}</b></dd><dt>Mit gewähltem Mietwagen</dt><dd>${eur(sum+car)}</dd>`:''}</dl>
+  ${h.room?`<dt><b>Zusammen, 5 Personen</b></dt><dd><b>${eur(sum)}</b></dd><dt>${car?'Mit gewähltem Mietwagen':'Ohne Mietwagen'}</dt><dd>${eur(sum+car)}</dd>`:''}</dl>
   <p class="muted">${esc(h.owner)}</p><p class="muted">Für Kinder: ${esc(h.kids)}</p><p class="muted">${esc([h.packInfo,h.roomInfo].join(' ').trim())}</p>
   <p style="margin:.4rem 0 0"><a href="${h.link}" target="_blank" rel="noopener">Hotelseite öffnen</a></p></div></div>`};
  return `<h3>All-inclusive-Hotel oder Ferienhaus?</h3>
  <p class="muted">Hotels abseits der Partyzonen, 10. bis 21.05.2027, All Inclusive. Flug ab Düsseldorf für drei, die anderen zwei reisen selbst an. Preise von check24 am 30.12.2026, fest hinterlegt.</p>
  ${HOTELS.map(card).join('')}
- <div class="ticket"><div class="top"><h2 style="font-size:1.2rem">Zum Vergleich: Ferienhaus</h2><p class="muted">Flug, Haus und Mietwagen nach deiner Auswahl oben, ohne Verpflegung.</p><dl>${villas}</dl></div></div>
+ <div class="ticket"><div class="top"><h2 style="font-size:1.2rem">Zum Vergleich: Ferienhaus</h2><p class="muted">Flug, Haus und, falls gewählt, Mietwagen nach deiner Auswahl oben, ohne Verpflegung.</p><dl>${villas}</dl></div></div>
  <p class="note">Nicht enthalten: Touristensteuer, Flüge der anderen zwei, Essen beim Ferienhaus. Bei den Pauschalreisen sind Flugzeiten, Koffer und Transfer noch nicht geprüft.</p>`;
 }
 const $=s=>document.querySelector(s);
@@ -174,6 +200,26 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const num=v=>{let s=String(v??'').replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)&&n>=0?n:0};
 const str=(v,m=500)=>String(v??'').slice(0,m);
+const IMG={'43253227':'https://a0.muscache.com/im/pictures/miso/Hosting-43253227/original/a013bbb1-bee0-4873-b485-4a20a90080e5.jpeg?im_w=320','14703635':'https://a0.muscache.com/im/pictures/prohost-api/Hosting-14703635/original/b88b7bde-d1da-418f-b707-17083ca37daf.jpeg?im_w=320','12202380':'https://a0.muscache.com/im/pictures/pro_photo_tool/Hosting-12202380-unapproved/original/455c4815-6103-4ee1-8b4c-e263878871d5.JPEG?im_w=320','1471640689970720573':'https://a0.muscache.com/im/pictures/hosting/Hosting-1471640689970720573/original/fd2f768c-e4cc-47af-8b92-5acdff2c5388.jpeg?im_w=320','1688328998504237683':'https://a0.muscache.com/im/pictures/hosting/Hosting-1688328998504237683/original/04e28095-e5d2-4f5f-a0eb-09b489e0ea43.jpeg?im_w=320'};
+const thumb=h=>{const u=/^https:\/\//.test(h.img||'')?h.img:IMG[(String(h.link).match(/\/rooms\/(\d+)/)||[])[1]];if(!u)return '';
+ const i=`<img class="thumb" src="${esc(u)}" alt="Vorschaubild ${esc(h.name)}" loading="lazy" referrerpolicy="no-referrer">`;
+ return /^https:\/\//.test(h.link)?`<a href="${esc(h.link)}" target="_blank" rel="noopener">${i}</a>`:i};
+document.addEventListener('error',e=>{if(e.target.classList?.contains('thumb'))(e.target.closest('a')||e.target).remove()},true);
+const day=d=>new Date(d).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+function savedHtml(){return `<section class="box"><h3>Gespeicherte Suchen</h3>${S.saved.map(x=>`<div class="saved"><strong>${esc(x.trip.name)}</strong><p class="muted">Gespeichert am ${day(x.at)}${x.total?', Gesamtpreis '+eur(x.total):''}</p>
+ <div class="thumbs">${x.trip.stays.map(thumb).join('')}</div>
+ <ul>${x.trip.stays.map(h=>`<li>${/^https:\/\//.test(h.link)?`<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.name)}</a>`:esc(h.name)}, ${eur(h.price)}</li>`).join('')}</ul>
+ <div class="actions"><button data-load="${esc(x.id)}">Als Reiseziel öffnen</button><button class="danger" data-unsave="${esc(x.id)}">Entfernen</button></div></div>`).join('')||'<p class="muted">Noch nichts gespeichert. „Diese Suche speichern“ hält Preise, Unterkünfte und Bilder fest.</p>'}</section>`}
+function orderText(f){const v=new FormData(f),g=k=>String(v.get(k)||'').trim();
+ return `Neue Reisesuche für den Urlaubsplaner\nZiel: ${g('place')}, ${g('country')}\nZeitraum: ${g('from')} bis ${g('to')}\nPersonen: ${g('adults')} Erwachsene, ${g('children')} Kinder ${g('ages')?'(Alter '+g('ages')+')':''}\nGesucht: ${v.getAll('what').join(', ')||'Unterkunft'}\nWünsche: ${g('wish')||'keine'}\nBitte als Suchpaket (JSON mit "trips", Unterkünfte mit Link und Bild) zum Importieren liefern.`}
+function orderHtml(){return `<details class="box"><summary>Neue Suche beauftragen</summary><form id="order">
+ <label class="f">Land<input name="country" required></label><label class="f">Ort<input name="place" required></label>
+ <label class="f">Von<input type="date" name="from" value="2027-05-10" required></label><label class="f">Bis<input type="date" name="to" value="2027-05-21" required></label>
+ <label class="f">Erwachsene<input type="number" name="adults" min="1" value="4"></label><label class="f">Kinder<input type="number" name="children" min="0" value="1"></label><label class="f">Alter der Kinder<input name="ages" value="3"></label>
+ <fieldset><legend>Was soll ich suchen?</legend>${['Airbnb','Nur Hotel','Hotel und Flug','Flug','Mietwagen'].map((w,i)=>`<label class="chk"><input type="checkbox" name="what" value="${w}" ${i?'':'checked'}> ${w}</label>`).join('')}</fieldset>
+ <label class="f">Weitere Wünsche<input name="wish"></label>
+ <button>Auftrag kopieren</button><p class="muted">Füge den Text bei Claude im Chat ein. Die Antwort kommt als Suchpaket zurück.</p><textarea id="ordertext" rows="7" readonly hidden></textarea></form>
+ <label class="f">Suchpaket einfügen<textarea id="pack" rows="4"></textarea></label><button type="button" data-import>Suchpaket importieren</button><p class="note" id="packmsg" role="status"></p></details>`}
 function clean(d){
  if(!d||!Array.isArray(d.trips))throw new Error('keine Reisedaten');
  const list=(a,f)=>(Array.isArray(a)?a:[]).map(f);
@@ -184,13 +230,14 @@ function clean(d){
  const trips=d.trips.map(t=>t.stays===undefined&&t.id==='pmi'?{...t,stays:STAYS,search:SEARCH}:t).map(up).map(t=>({id:str(t.id)||uid(),name:str(t.name,80)||'Ohne Namen',dates:str(t.dates,80),people:str(t.people,80),info:str(t.info),link:str(t.link),bags:Math.min(9,Math.round(num(t.bags))),flight:str(t.flight),car:str(t.car),stay:str(t.stay),tips:str(t.tips,4000),
   basePax:Math.max(1,Math.min(20,Math.round(num(t.basePax))||3)),tickets:Math.max(1,Math.min(20,Math.round(num(t.tickets))||3)),
   search:{place:str(t.search?.place||t.name,80),checkin:str(t.search?.checkin,10),checkout:str(t.search?.checkout,10),adults:Math.max(1,Math.round(+t.search?.adults)||2),children:Math.max(0,Math.round(+t.search?.children)||0),age:Math.min(17,Math.max(0,Math.round(+(t.search?.age??3))||0))},
-  stays:list(t.stays,h=>({id:str(h.id)||uid(),name:str(h.name,80),details:str(h.details),sleeps:Math.min(50,Math.round(num(h.sleeps))),price:+h.price||0,link:str(h.link,800),note:str(h.note)})),
+  stays:list(t.stays,h=>({id:str(h.id)||uid(),name:str(h.name,80),details:str(h.details),sleeps:Math.min(50,Math.round(num(h.sleeps))),price:+h.price||0,link:str(h.link,800),img:str(h.img,800),note:str(h.note)})),
   flights:list(t.flights,f=>({id:str(f.id)||uid(),name:str(f.name,80),times:str(f.times,80),price:+f.price||0,bag:+f.bag||0,fee:+f.fee||0,note:str(f.note)})),
   cars:list(t.cars,c=>({id:str(c.id)||uid(),name:str(c.name,80),details:str(c.details),price:+c.price||0,deposit:+c.deposit||0,note:str(c.note)}))}));
- return {zoom:Math.min(160,Math.max(80,+d.zoom||100)),active:str(d.active),trips};
+ const saved=list(d.saved,x=>{try{return {id:str(x.id)||uid(),at:+x.at||Date.now(),total:+x.total||0,trip:clean({trips:[x.trip]}).trips[0]}}catch(e){return null}}).filter(x=>x&&x.trip);
+ return {zoom:Math.min(160,Math.max(80,+d.zoom||100)),active:str(d.active),trips,saved};
 }
 let S;try{const d=JSON.parse(localStorage.getItem(KEY));S=clean(d);
- if(!d.como&&!S.trips.some(t=>t.id==='como'))S.trips.push(clean({trips:[COMO]}).trips[0]);S.como=1}catch(e){S=clean(SEED);S.como=1}
+ for(const n of [COMO,RHO])if(!d[n.id]&&!S.trips.some(t=>t.id===n.id))S.trips.push(clean({trips:[n]}).trips[0]);S.como=S.rho=1}catch(e){S=clean(SEED);S.como=S.rho=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const trip=()=>S.trips.find(t=>t.id===S.active)||S.trips[0];
 function tipsHtml(t){
@@ -198,7 +245,7 @@ function tipsHtml(t){
  if(!l.length)return '<p class="muted">Noch keine Hinweise für dieses Ziel. Über „Bearbeiten“ ergänzen.</p>';
  const li=a=>'<ul>'+a.map(x=>`<li>${esc(x.replace(/^!\s*/,''))}</li>`).join('')+'</ul>';
  const hot=l.filter(x=>x.startsWith('!')),rest=l.filter(x=>!x.startsWith('!'));
- return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(t.id==='pmi'||t.id==='como'?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="'+(t.id==='como'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/italiensicherheit/211322':'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534')+'" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
+ return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(t.id==='pmi'||t.id==='como'||t.id==='rho'?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="'+(t.id==='rho'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/griechenland-sicherheit/211534':t.id==='como'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/italiensicherheit/211322':'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534')+'" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
 }
 function render(){
  document.documentElement.style.fontSize=S.zoom+'%';
@@ -206,18 +253,18 @@ function render(){
  $('#tabs').innerHTML=S.trips.map(x=>`<button data-tab="${esc(x.id)}" aria-pressed="${x.id===S.active}">${esc(x.name)}</button>`).join('');
  if(!t){$('#view').innerHTML='<p>Noch kein Reiseziel. Lege unten das erste an.</p>';return}
  const f=t.flights.find(x=>x.id===t.flight)||t.flights[0]||{price:0,bag:0,fee:0};
- const c=t.cars.find(x=>x.id===t.car)||t.cars[0]||{price:0,deposit:0};
+ const c=(t.car==='none'?null:t.cars.find(x=>x.id===t.car)||t.cars[0])||{id:'none',price:0,deposit:0};
  const h=t.stays.find(x=>x.id===t.stay)||{id:'',price:0};
  t.flight=f.id;t.car=c.id;t.stay=h.id;
  const flights=Math.round(f.price*t.tickets/t.basePax*100)/100, s=t.search, party=s.adults+s.children;
  const bags=t.bags*2*f.bag, total=flights+bags+c.price+h.price+f.fee;
- const opt=(kind,o,sel,title,sub,price)=>`<label class="opt"><input type="radio" name="${kind}" value="${esc(o.id)}" ${o.id===sel?'checked':''}><div><span class="row"><span>${esc(title)}</span><span>${eur(price)}</span></span><p class="muted">${esc(sub)}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div></label>`;
+ const opt=(kind,o,sel,title,sub,price)=>`<label class="opt"><input type="radio" name="${kind}" value="${esc(o.id)}" ${o.id===sel?'checked':''}><div>${kind==='stay'?thumb(o):''}<span class="row"><span>${esc(title)}</span><span>${eur(price)}</span></span><p class="muted">${esc(sub)}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div></label>`;
  $('#view').innerHTML=`
  <section class="ticket" aria-live="polite">
   <div class="top"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.dates)}<br>${esc(t.people)}</p></div>
   <div class="tear"></div>
   <div class="stub"><div>Gesamtpreis</div><div class="big">${eur(total)}</div>
-   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.id?eur(h.price):'noch offen'}</dd>${f.bag?`<dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd>`:''}<dt>Mietwagen</dt><dd>${eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
+   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.id?eur(h.price):'noch offen'}</dd>${f.bag?`<dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd>`:''}<dt>Mietwagen</dt><dd>${c.id==='none'?'ohne':eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
    <dt>Kaution (kommt zurück)</dt><dd>${eur(c.deposit)}</dd><dt><b>Benötigt inkl. Kaution</b></dt><dd><b>${eur(total+c.deposit)}</b></dd></dl></div>
  </section>
  ${tipsHtml(t)}
@@ -228,7 +275,7 @@ function render(){
  ${f.bag?`<h3>Aufgabekoffer</h3>
  <div class="step"><button data-bag="-1" aria-label="Ein Koffer weniger">−</button><output>${t.bags}</output><button data-bag="1" aria-label="Ein Koffer mehr">+</button><span class="muted">${eur(f.bag)} je Koffer und Strecke</span></div>`:''}
  <h3>Flug wählen</h3>${t.flights.map(o=>opt('flight',o,t.flight,o.name,o.times,o.price*t.tickets/t.basePax)).join('')||'<p class="muted">Noch kein Flug erfasst.</p>'}
- <h3>Mietwagen wählen</h3>${t.cars.map(o=>opt('car',o,t.car,o.name,o.details,o.price)).join('')||'<p class="muted">Noch kein Mietwagen erfasst.</p>'}
+ <h3>Mietwagen (optional)</h3>${opt('car',{id:'none'},t.car,'Ohne Mietwagen','Taxi, Transfer und Bus sind nicht eingerechnet',0)}${t.cars.map(o=>opt('car',o,t.car,o.name,o.details,o.price)).join('')}
  <h3>Unterkunft wählen</h3>
  ${opt('stay',{id:''},t.stay,'Noch offen','Ohne Unterkunft rechnen',0)}
  ${t.stays.map(o=>opt('stay',o.sleeps&&o.sleeps<party?{...o,note:'Zu klein: nur für '+o.sleeps+' Personen, ihr seid '+party+'. '+o.note}:o,t.stay,o.name,o.details,o.price)+(/^https:\/\//.test(o.link)?`<p style="margin:-.2rem 0 .9rem"><a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.name)} ansehen</a></p>`:'')).join('')}
@@ -243,7 +290,7 @@ function render(){
  </form>
  <p class="muted">${esc(t.info)}</p>
  ${/^https:\/\//.test(t.link)?`<p><a href="${esc(t.link)}" target="_blank" rel="noopener">Angebot im Web öffnen</a></p>`:''}
- <div class="actions"><button data-edit>Bearbeiten</button><button data-copy>Duplizieren</button><button class="danger" data-del>Löschen</button></div>`;
+ <div class="actions"><button data-save>Diese Suche speichern</button><button data-edit>Bearbeiten</button><button data-copy>Duplizieren</button><button class="danger" data-del>Löschen</button></div>${savedHtml()}${orderHtml()}`;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const t=trip();
@@ -255,6 +302,10 @@ document.addEventListener('click',e=>{
  else if(b.id==='add'){return edit(null)}
  else if(b.id==='backup'){return backup()}
  else if('edit'in b.dataset){return edit(t)}
+ else if('save'in b.dataset){S.saved.unshift({id:uid(),at:Date.now(),total:num($('.big').textContent),trip:structuredClone(t)})}
+ else if(b.dataset.load){const x=S.saved.find(x=>x.id===b.dataset.load),n=structuredClone(x.trip);n.id=uid();n.name+=' (gespeichert)';S.trips.push(n);S.active=n.id}
+ else if(b.dataset.unsave){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich entfernen?';return}S.saved=S.saved.filter(x=>x.id!==b.dataset.unsave)}
+ else if('import'in b.dataset){try{const n=clean(JSON.parse($('#pack').value)).trips;if(!n.length)throw 0;for(const x of n){x.id=uid();S.trips.push(x)}S.active=n[0].id}catch(e){$('#packmsg').textContent='Das ist kein gültiges Suchpaket. Bitte den ganzen Text einfügen.';return}}
  else if('copy'in b.dataset){const n=structuredClone(t);n.id=uid();n.name+=' (Kopie)';S.trips.push(n);S.active=n.id}
  else if('del'in b.dataset){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}S.trips=S.trips.filter(x=>x!==t)}
  else return;
@@ -270,8 +321,9 @@ function searchUrl(go,s){
 }
 const readSearch=f=>{const v=Object.fromEntries(new FormData(f));trip().search={...v,adults:+v.adults||1,children:+v.children||0,age:+v.age||0};save()};
 $('#view').addEventListener('input',e=>{const f=e.target.closest('#search');if(f)readSearch(f)});
-$('#view').addEventListener('submit',e=>{e.preventDefault();readSearch(e.target);const s=trip().search;if(!s.place.trim())return;window.open(searchUrl(e.submitter?.value,s),'_blank','noopener')});
-const HF=[['name','Name der Unterkunft'],['details','Details'],['price','Preis gesamt €',1],['sleeps','Schlafplätze für … Personen',1],['link','Link (https://…)'],['note','Hinweis']];
+$('#view').addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='order'){const a=$('#ordertext');a.value=orderText(e.target);a.hidden=false;a.select();navigator.clipboard?.writeText(a.value).catch(()=>{});return}readSearch(e.target);const s=trip().search;if(!s.place.trim())return;window.open(searchUrl(e.submitter?.value,s),'_blank','noopener')});
+const HF=[['name','Name der Unterkunft'],['details','Details'],['price','Preis gesamt €',1],['sleeps','Schlafplätze für … Personen',1],['link','Link (https://…)'],['img','Bild-Link (https://…)'],['note','Hinweis']];
 const FF=[['name','Bezeichnung'],['times','Zeiten'],['price','Flugpreis gesamt €',1],['bag','Koffer je Strecke €',1],['fee','Zahlartgebühr €',1],['note','Hinweis']];
 const CF=[['name','Fahrzeug'],['details','Details'],['price','Mietpreis gesamt €',1],['deposit','Kaution €',1],['note','Hinweis']];
 const field=([k,l,n],v)=>`<label class="f">${l}<input data-k="${k}" ${n?'inputmode="decimal"':''} value="${esc(n&&v?String(v).replace('.',','):v||'')}"></label>`;
