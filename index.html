@@ -85,7 +85,7 @@ summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-ite
 </main>
 <dialog id="dlg"></dialog>
 <script>
-const VERSION='1.2.0', KEY='urlaubsplaner-v1';
+const VERSION='1.3.0', KEY='urlaubsplaner-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const SEARCH={place:'Mallorca',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3};
 const STAYS=[
@@ -113,6 +113,30 @@ const SEED={zoom:100,active:'pmi',trips:[{id:'pmi',name:'Palma de Mallorca',date
  {id:'van',name:'Mercedes T-Klasse o. ä. (Sunny Cars)',details:'5 Sitze, Automatik, freie km, ohne Selbstbeteiligung, mit Kindersitz. 509 € online, 114,95 € vor Ort.',price:623.95,deposit:90,note:'Kaution per Kreditkarte des Hauptfahrers.'},
  {id:'van0',name:'Van ohne Kaution (Sunny Cars)',details:'Mercedes T-Klasse o. ä., ohne Selbstbeteiligung, freie km, mit Kindersitz.',price:636.95,deposit:0,note:'Sitzzahl bei diesem Angebot vor der Buchung prüfen.'}]
 }]};
+const HOTELS=[
+ {name:'Blau Punta Reina, Cala Mandia',pack:2118,room:1927,roomInfo:'Superior-Doppelzimmer mit Balkon, kostenlos stornierbar bis 26.04.2027.',packInfo:'Doppelzimmer, „günstig stornierbar“.',
+  owner:'Familienunternehmen: Blau Hotels gehört zur Gruppe Roxa der mallorquinischen Familie Rosselló.',kids:'Miniclub, Wasserpark, Piratenschiff-Pool, Planschbecken, Spielplatz, Babybrei auf Wunsch. Große Anlage mit rund 800 Zimmern.',
+  link:'https://www.blauhotels.com/en/blau-punta-reina/'},
+ {name:'Protur Palmeras Playa, Sa Coma',pack:2107,room:1726,roomInfo:'Zimmer mit 2 Betten. Stornobedingungen nicht geprüft.',packInfo:'Doppelzimmer, kostenlos stornierbare Angebote vorhanden.',
+  owner:'Mallorquinische Kette Protur, 1985 von Jaume Bauzá gegründet. Familienbesitz nicht ausdrücklich belegt.',kids:'Kinderbecken, Miniclub, Spielplatz, Babybett. 100 m zum Strand.',
+  link:'https://protur-hotels.com/en/hotels-in-sa-coma/'},
+ {name:'Protur Badía Park, Sa Coma',pack:2063,room:0,roomInfo:'',packInfo:'Apartment, „günstig stornierbar“.',
+  owner:'Mallorquinische Kette Protur. Familienbesitz nicht ausdrücklich belegt.',kids:'Auf Familien ausgerichtet: Kinderpools, Miniclub, Spielplätze, Mini-Disco. 350 m zum Strand.',
+  link:'https://protur-hotels.com/en/hotels-in-sa-coma/'}];
+function compareHtml(t,flights,bags,fee,car){
+ if(t.id!=='pmi')return '';
+ const villas=t.stays.filter(h=>h.price).map(h=>`<dt>${esc(h.name)}</dt><dd>${eur(flights+bags+fee+h.price+car)}</dd>`).join('');
+ const card=h=>{const sum=h.pack+h.room;return `<div class="ticket"><div class="top"><h2 style="font-size:1.2rem">${esc(h.name)}</h2>
+  <dl><dt>Flug und Hotel, 2 Erwachsene + Kind</dt><dd>${eur(h.pack)}</dd><dt>Zweites Zimmer, 2 Erwachsene, ohne Flug</dt><dd>${h.room?eur(h.room):'nicht geprüft'}</dd>
+  ${h.room?`<dt><b>Zusammen, 5 Personen</b></dt><dd><b>${eur(sum)}</b></dd><dt>Mit gewähltem Mietwagen</dt><dd>${eur(sum+car)}</dd>`:''}</dl>
+  <p class="muted">${esc(h.owner)}</p><p class="muted">Für Kinder: ${esc(h.kids)}</p><p class="muted">${esc([h.packInfo,h.roomInfo].join(' ').trim())}</p>
+  <p style="margin:.4rem 0 0"><a href="${h.link}" target="_blank" rel="noopener">Hotelseite öffnen</a></p></div></div>`};
+ return `<h3>All-inclusive-Hotel oder Ferienhaus?</h3>
+ <p class="muted">Hotels abseits der Partyzonen, 10. bis 21.05.2027, All Inclusive. Flug ab Düsseldorf für drei, die anderen zwei reisen selbst an. Preise von check24 am 30.12.2026, fest hinterlegt.</p>
+ ${HOTELS.map(card).join('')}
+ <div class="ticket"><div class="top"><h2 style="font-size:1.2rem">Zum Vergleich: Ferienhaus</h2><p class="muted">Flug, Haus und Mietwagen nach deiner Auswahl oben, ohne Verpflegung.</p><dl>${villas}</dl></div></div>
+ <p class="note">Nicht enthalten: Touristensteuer, Flüge der anderen zwei, Essen beim Ferienhaus. Bei den Pauschalreisen sind Flugzeiten, Koffer und Transfer noch nicht geprüft.</p>`;
+}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
@@ -174,6 +198,7 @@ function render(){
  <h3>Unterkunft wählen</h3>
  ${opt('stay',{id:''},t.stay,'Noch offen','Ohne Unterkunft rechnen',0)}
  ${t.stays.map(o=>opt('stay',o.sleeps&&o.sleeps<party?{...o,note:'Zu klein: nur für '+o.sleeps+' Personen, ihr seid '+party+'. '+o.note}:o,t.stay,o.name,o.details,o.price)+(/^https:\/\//.test(o.link)?`<p style="margin:-.2rem 0 .9rem"><a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.name)} ansehen</a></p>`:'')).join('')}
+ ${compareHtml(t,flights,bags,f.fee,c.price)}
  <h3>Hotels und Airbnb suchen</h3>
  <form id="search" class="ticket" style="padding:.4rem 1rem 1rem">
   <label class="f">Ort<input name="place" value="${esc(s.place)}"></label>
