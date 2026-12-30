@@ -85,7 +85,7 @@ summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-ite
 </main>
 <dialog id="dlg"></dialog>
 <script>
-const VERSION='1.3.0', KEY='urlaubsplaner-v1';
+const VERSION='1.4.0', KEY='urlaubsplaner-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const SEARCH={place:'Mallorca',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3};
 const STAYS=[
@@ -113,6 +113,38 @@ const SEED={zoom:100,active:'pmi',trips:[{id:'pmi',name:'Palma de Mallorca',date
  {id:'van',name:'Mercedes T-Klasse o. ä. (Sunny Cars)',details:'5 Sitze, Automatik, freie km, ohne Selbstbeteiligung, mit Kindersitz. 509 € online, 114,95 € vor Ort.',price:623.95,deposit:90,note:'Kaution per Kreditkarte des Hauptfahrers.'},
  {id:'van0',name:'Van ohne Kaution (Sunny Cars)',details:'Mercedes T-Klasse o. ä., ohne Selbstbeteiligung, freie km, mit Kindersitz.',price:636.95,deposit:0,note:'Sitzzahl bei diesem Angebot vor der Buchung prüfen.'}]
 }]};
+const COMO={id:'como',name:'Comer See',dates:'10.05. bis 21.05.2027',people:'Unterkunft für 4 Erwachsene und 1 Kind (3 Jahre)',bags:0,tickets:3,basePax:3,flight:'ezk',car:'tourneo',stay:'mandello',
+ search:{place:'Mandello del Lario',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3},
+ tips:`! Kindersitz: Unter 4 Jahren braucht er in italienischen Mietwagen zusätzlich einen Alarm gegen das Vergessen (Antiabbandono). Beim Vermieter vorher ausdrücklich so bestellen. Bußgeld 83 bis 332 €.
+! Die ausgewählte Wohnung hat direkten Zugang zum See. Kleinkind nie unbeaufsichtigt in den Garten lassen.
+! Verkehrsbeschränkte Zonen (ZTL) in vielen Ortskernen: ohne Erlaubnis nicht hineinfahren.
+! Taschendiebe: In Mailand besonders am Domplatz und an Bahnhöfen aufpassen. Trickbetrug mit angeblicher Reifenpanne kommt vor.
+! Notruf: 112. Ärztlicher Bereitschaftsdienst: 116117.
+Ärzte: Krankenhaus mit Kinderabteilung in Lecco, grob 10 bis 15 km von Mandello. Bereitschaftsdienst für Mandello sitzt laut Lokalpresse in Bellano.
+Uferstraßen sind stellenweise eng. Ein kleineres Auto fährt sich dort leichter.
+Parken: Weiße Linien sind kostenlos, gelbe reserviert.
+Fähren: In der Saison früh anstellen.
+Touristensteuer kommt je nach Gemeinde dazu, Betrag nicht geprüft.`,
+ info:'Preisstand 30.12.2026. Flüge von check24, Mietwagen von Rentalcars, Wohnung von Airbnb. Ohne Sprit, Maut, Touristensteuer und die Flüge der anderen zwei. Ein All-inclusive-Vergleich für den Comer See fehlt noch, eine kurze Websuche ergab kein passendes Familienhotel.',link:'',
+ flights:[
+ {id:'ezk',name:'easyJet ab Düsseldorf, mit Aufgabegepäck',times:'Hin 09:00 bis 10:30, zurück 18:55 bis 20:25 (Malpensa)',price:599.97,bag:0,fee:0,note:'Wie viele Koffer enthalten sind, vor der Buchung prüfen.'},
+ {id:'ez',name:'easyJet ab Düsseldorf, nur kleine Tasche',times:'Hin 09:00 bis 10:30, zurück 18:55 bis 20:25 (Malpensa)',price:313.83,bag:0,fee:0,note:'Angeboten über AirTuerk. Zahlartgebühr nicht geprüft.'}],
+ cars:[
+ {id:'tourneo',name:'Ford Tourneo o. ä. (Noleggiare), Familienvan',details:'5 Sitze, Schaltung, freie km, 4 Koffer. Shuttlebus ab Malpensa. Kostenlos stornierbar bis 48 Stunden vorher. 10.05. 11:30 bis 21.05. 16:30.',price:810.92,deposit:800,note:'Kaution nur per Kreditkarte. Selbstbeteiligung 2.200 € (Unfall), 2.600 € (Diebstahl).'},
+ {id:'c5',name:'Citroën C5 Aircross o. ä. (Noleggiare), SUV',details:'5 Sitze, Schaltung, freie km, 4 Koffer.',price:529,deposit:0,note:'Kaution und Selbstbeteiligung noch nicht geprüft, daher hier nicht eingerechnet.'},
+ {id:'espace',name:'Renault Espace o. ä. (Noleggiare), 7 Sitze',details:'7 Sitze, Schaltung, freie km, 5 Koffer.',price:2028,deposit:0,note:'Kaution noch nicht geprüft, daher hier nicht eingerechnet.'}],
+ stays:[{id:'mandello',sleeps:6,name:'Wohnung am See, Mandello del Lario (Airbnb)',details:'5,0 Sterne (26), Superhost. 3 Schlafzimmer (teils nur per Vorhang getrennt), 2 Bäder, Aufzug, Supermarkt in der Nähe, Bahnhof 10 Minuten. Kostenlos stornierbar vor dem 10.04.2027.',price:4262,link:'https://www.airbnb.de/rooms/1471640689970720573?check_in=2027-05-10&check_out=2027-05-21&adults=4&children=1',note:'Zwei Ebenen, kein CO-Melder. Babybett und Hochstuhl beim Gastgeber anfragen. Parken kostenlos in der Nähe, nicht auf dem Grundstück.'}]};
+const WEATHER={
+ pmi:{rows:[['Tagsüber','ca. 23 °C'],['Nachts','ca. 14 °C'],['Meer','17 bis 18 °C'],['Sonne','9 bis 10 Stunden am Tag'],['Regentage im Mai','4 bis 5']],
+  hint:'Zum Baden noch frisch. Sonnenschutz und für abends eine leichte Jacke einpacken.',links:[['reise-klima.de','https://reise-klima.de/klima/mallorca/mai'],['mallorca.com','https://www.mallorca.com/de/wetter/mallorca-wetter-mai']]},
+ como:{rows:[['Tagsüber','20 bis 23 °C'],['Nachts','ca. 14 °C'],['Seewasser','ca. 17 °C'],['Niederschlag im Mai','90 bis 105 mm'],['Regentage im Mai','bis zu 12']],
+  hint:'Deutlich nasser als Mallorca. Regenjacke und ein Schlechtwetterprogramm für das Kind einplanen.',links:[['wetter.de','https://www.wetter.de/klima/europa/italien/comer-see-r86/mai.html'],['WeatherSpark','https://de.weatherspark.com/y/62658/']]}};
+function weatherHtml(t){
+ const w=WEATHER[t.id];if(!w)return '';
+ return `<h3>Wetter Mitte Mai</h3><div class="ticket"><div class="top" style="padding-top:.4rem"><dl>${w.rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p style="margin:.6rem 0 0">${w.hint}</p>
+ <p class="muted">Langjährige Durchschnittswerte, keine Vorhersage. Quellen: ${w.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(', ')}</p></div></div>`;
+}
+SEED.trips.push(COMO);
 const HOTELS=[
  {name:'Blau Punta Reina, Cala Mandia',pack:2118,room:1927,roomInfo:'Superior-Doppelzimmer mit Balkon, kostenlos stornierbar bis 26.04.2027.',packInfo:'Doppelzimmer, „günstig stornierbar“.',
   owner:'Familienunternehmen: Blau Hotels gehört zur Gruppe Roxa der mallorquinischen Familie Rosselló.',kids:'Miniclub, Wasserpark, Piratenschiff-Pool, Planschbecken, Spielplatz, Babybrei auf Wunsch. Große Anlage mit rund 800 Zimmern.',
@@ -157,7 +189,8 @@ function clean(d){
   cars:list(t.cars,c=>({id:str(c.id)||uid(),name:str(c.name,80),details:str(c.details),price:+c.price||0,deposit:+c.deposit||0,note:str(c.note)}))}));
  return {zoom:Math.min(160,Math.max(80,+d.zoom||100)),active:str(d.active),trips};
 }
-let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=clean(SEED)}
+let S;try{const d=JSON.parse(localStorage.getItem(KEY));S=clean(d);
+ if(!d.como&&!S.trips.some(t=>t.id==='como'))S.trips.push(clean({trips:[COMO]}).trips[0]);S.como=1}catch(e){S=clean(SEED);S.como=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const trip=()=>S.trips.find(t=>t.id===S.active)||S.trips[0];
 function tipsHtml(t){
@@ -165,7 +198,7 @@ function tipsHtml(t){
  if(!l.length)return '<p class="muted">Noch keine Hinweise für dieses Ziel. Über „Bearbeiten“ ergänzen.</p>';
  const li=a=>'<ul>'+a.map(x=>`<li>${esc(x.replace(/^!\s*/,''))}</li>`).join('')+'</ul>';
  const hot=l.filter(x=>x.startsWith('!')),rest=l.filter(x=>!x.startsWith('!'));
- return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(t.id==='pmi'?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
+ return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(t.id==='pmi'||t.id==='como'?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="'+(t.id==='como'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/italiensicherheit/211322':'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534')+'" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
 }
 function render(){
  document.documentElement.style.fontSize=S.zoom+'%';
@@ -184,15 +217,16 @@ function render(){
   <div class="top"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.dates)}<br>${esc(t.people)}</p></div>
   <div class="tear"></div>
   <div class="stub"><div>Gesamtpreis</div><div class="big">${eur(total)}</div>
-   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.id?eur(h.price):'noch offen'}</dd><dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd><dt>Mietwagen</dt><dd>${eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
+   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.id?eur(h.price):'noch offen'}</dd>${f.bag?`<dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd>`:''}<dt>Mietwagen</dt><dd>${eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
    <dt>Kaution (kommt zurück)</dt><dd>${eur(c.deposit)}</dd><dt><b>Benötigt inkl. Kaution</b></dt><dd><b>${eur(total+c.deposit)}</b></dd></dl></div>
  </section>
  ${tipsHtml(t)}
+ ${weatherHtml(t)}
  <h3>Flugtickets</h3>
  <div class="step"><button data-pax="-1" aria-label="Ein Ticket weniger">−</button><output>${t.tickets}</output><button data-pax="1" aria-label="Ein Ticket mehr">+</button><span class="muted">Personen im Flugzeug</span></div>
  ${t.tickets>=5?'<p class="note">Mit 5 Personen ist ein 5-Sitzer voll. Gepäckraum prüfen.</p>':''}
- <h3>Aufgabekoffer</h3>
- <div class="step"><button data-bag="-1" aria-label="Ein Koffer weniger">−</button><output>${t.bags}</output><button data-bag="1" aria-label="Ein Koffer mehr">+</button><span class="muted">${eur(f.bag)} je Koffer und Strecke</span></div>
+ ${f.bag?`<h3>Aufgabekoffer</h3>
+ <div class="step"><button data-bag="-1" aria-label="Ein Koffer weniger">−</button><output>${t.bags}</output><button data-bag="1" aria-label="Ein Koffer mehr">+</button><span class="muted">${eur(f.bag)} je Koffer und Strecke</span></div>`:''}
  <h3>Flug wählen</h3>${t.flights.map(o=>opt('flight',o,t.flight,o.name,o.times,o.price*t.tickets/t.basePax)).join('')||'<p class="muted">Noch kein Flug erfasst.</p>'}
  <h3>Mietwagen wählen</h3>${t.cars.map(o=>opt('car',o,t.car,o.name,o.details,o.price)).join('')||'<p class="muted">Noch kein Mietwagen erfasst.</p>'}
  <h3>Unterkunft wählen</h3>
