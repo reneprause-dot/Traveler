@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Urlaubsplaner</title>
+<meta name="theme-color" content="#7fd8e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Urlaubsplaner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--sea:#006d7a;--sky:#eaf8fb;--aqua:#7fd8e6;--lemon:#ffd23f;--coral:#ff7a4d;--pink:#c71f66;--ink:#14344a;--mute:#4f6a7c;--line:#cfe5ea}
+*{box-sizing:border-box}
+html{font-size:100%;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-wrap:anywhere;background:var(--sky);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.big{font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:44rem;margin:0 auto;padding:0 1rem}
+header{position:relative;background:linear-gradient(var(--aqua),#c6f0f5);padding:calc(env(safe-area-inset-top) + 1rem) 0 3.2rem;overflow:hidden}
+header::before{content:"";position:absolute;right:-2.5rem;top:-2.5rem;width:10rem;height:10rem;border-radius:50%;background:var(--lemon);box-shadow:0 0 0 1rem #ffd23f55}
+header svg{position:absolute;bottom:-1px;left:0;width:100%;height:2.2rem}
+header .wrap{position:relative}
+h1{font-size:2rem}
+.zoom{display:flex;gap:.5rem;margin-top:.75rem}
+button,.btn{font:inherit;font-weight:600;min-height:2.75rem;padding:.4rem 1rem;border:2px solid var(--sea);border-radius:2rem;background:#fff;color:var(--sea);cursor:pointer}
+button.primary{background:var(--sea);color:#fff}
+button.danger{border-color:var(--pink);color:var(--pink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+nav{display:flex;gap:.5rem;overflow-x:auto;padding:1rem 0 .5rem}
+nav button{white-space:nowrap;flex:none}
+nav button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.ticket{overflow:hidden;background:#fff;border-radius:1.2rem;margin:.5rem 0 1.5rem;box-shadow:0 .6rem 1.6rem #006d7a26}
+.ticket .top{padding:1.1rem 1.2rem}
+.ticket h2{font-size:1.5rem}
+.muted{color:var(--mute);font-size:.9rem;margin:.2rem 0}
+.tear{position:relative;border-top:3px dashed var(--line);margin:0 1rem}
+.tear::before,.tear::after{content:"";position:absolute;top:-.8rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--sky)}
+.tear::before{left:-1.75rem}.tear::after{right:-1.75rem}
+.stub{padding:1rem 1.2rem;background:#fff6d6;border-radius:0 0 1.2rem 1.2rem}
+.big{font-size:min(2.8rem,12vw);font-weight:800;font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;margin:.8rem 0 0}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+h3{font-size:1.2rem;margin:1.4rem 0 .6rem}
+.opt{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.8rem;margin-bottom:.6rem;cursor:pointer}
+.opt:has(input:checked){border-color:var(--sea);background:#f2fdfe;box-shadow:inset .35rem 0 0 var(--coral)}
+.opt input{width:1.3rem;height:1.3rem;accent-color:var(--sea);flex:none;margin-top:.15rem}
+.opt div{flex:1;min-width:0}
+.opt .row{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-weight:700}
+.note{font-size:.9rem;color:#8a1747;margin:.3rem 0 0}
+.step{display:flex;align-items:center;gap:1rem}
+.step output{font-size:1.4rem;font-weight:700;min-width:1.5rem;text-align:center}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}
+footer{color:var(--mute);font-size:.85rem;padding:1rem 0 calc(env(safe-area-inset-bottom) + 2rem);overflow-wrap:anywhere}
+a{color:var(--sea)}
+dialog{border:0;border-radius:1rem;width:min(40rem,96vw);max-height:92vh;padding:1rem;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#14344a88}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:.6rem 0 0}
+input:not([type=radio]):not([type=file]),textarea{display:block;width:100%;font:inherit;font-size:max(1rem,16px);padding:.5rem;border:2px solid var(--line);border-radius:.5rem;color:var(--ink);background:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:0 .6rem}
+fieldset{border:2px solid var(--line);border-radius:.8rem;margin:.8rem 0;padding:.5rem .8rem .8rem;min-width:0}
+legend{font-weight:700}
+.err{color:var(--pink);font-weight:600}
+.warn{background:#fff0ea;border:2px solid var(--coral);border-radius:1rem;padding:.2rem 1rem .6rem;margin-bottom:1rem}
+.warn h3{margin-top:.7rem;color:#8a1747}.warn ul{padding-left:1.2rem;margin:.4rem 0}.warn li{margin:.3rem 0}
+summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-items:center;gap:.4rem}summary::before{content:"+"}details[open] summary::before{content:"−"}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Urlaubsplaner</h1>
+  <p class="muted" style="color:var(--ink)">Eure Reisepakete im Vergleich</p>
+  <div class="zoom"><button id="minus" aria-label="Schrift kleiner">A−</button><button id="plus" aria-label="Schrift größer">A+</button></div>
+ </div>
+ <svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22Q50 2 100 22T200 22T300 22T400 22V40H0Z" fill="#006d7a" opacity=".25"/><path d="M0 30Q50 14 100 30T200 30T300 30T400 30V40H0Z" fill="#eaf8fb"/></svg>
+</header>
+<main class="wrap">
+ <nav id="tabs" aria-label="Reiseziele"></nav>
+ <div id="view"></div>
+ <div class="actions">
+  <button id="add" class="primary">Reiseziel hinzufügen</button>
+  <button id="backup">Daten sichern / laden</button>
+ </div>
+ <footer>Version <span id="ver"></span>. Preise sind Momentaufnahmen, bitte vor der Buchung prüfen. Die Daten bleiben auf diesem Gerät.</footer>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const VERSION='1.2.0', KEY='urlaubsplaner-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const SEARCH={place:'Mallorca',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3};
+const STAYS=[
+ {id:'muro',sleeps:6,name:'Villa mit Garten, Playa de Muro (Airbnb)',details:'Bis 6 Gäste, 3 Schlafzimmer, 2 Bäder, ca. 150 m zum Strand, 4,6 Sterne (57). Kostenlos stornierbar vor dem 10.04.2027.',price:2084,link:'https://www.airbnb.de/rooms/14703635?check_in=2027-05-10&check_out=2027-05-21&adults=4&children=1&guests=5',note:'Preis für 4 Erwachsene und 1 Kind, Kurtaxe nicht enthalten. Laut Inserat ohne Rauch- und CO-Melder. Eine Bewertung nennt zwei (laut Gastgeber deaktivierte) Innenkameras.'},
+ {id:'pollenca',sleeps:6,name:'Villa mit Pool, Pollença (Airbnb)',details:'Bis 6 Gäste, 3 Schlafzimmer, 5 Betten, 3,5 Bäder, Babybett, Parkplatz, 4,8 Sterne (50). Kostenlos stornierbar vor dem 10.04.2027.',price:2188,link:'https://www.airbnb.de/rooms/12202380?check_in=2027-05-10&check_out=2027-05-21&adults=4&children=1&guests=5',note:'Preis für 4 Erwachsene und 1 Kind. Vor der Buchung klären, ob der Pool kindersicher eingezäunt ist. Laut Inserat ohne CO-Melder.'}];
+const TIPS=`! Taschendiebe: Das Auswärtige Amt warnt auf den Balearen. Vorsicht am Flughafen, im Gedränge und am Strand.
+! Einbrüche in Autos und Ferienunterkünfte sind häufig. Nichts sichtbar im Mietwagen lassen, Haus immer abschließen.
+! Kleinkind: Am Pool nie unbeaufsichtigt lassen. Am Meer Badeflaggen beachten und Rettungsschwimmern folgen.
+! Notruf: 112.
+Kindersitz: Pflicht unter 135 cm Körpergröße, grundsätzlich auf der Rückbank.
+Ausweise: Jede Person braucht ein eigenes gültiges Dokument, auch das Kind.
+Touristensteuer: ab 16 Jahren, im Ferienhaus im Mai ca. 2,20 € pro Nacht, ab der 9. Nacht die Hälfte. Für 4 Erwachsene und 11 Nächte ca. 84 €. Nicht im Unterkunftspreis oben enthalten.
+Alkohol: In den Partyzonen (Playa de Palma, Magaluf, Palmanova) auf Straße und Strand verboten, 500 bis 1.500 € Bußgeld.
+Badekleidung nur am Strand. In der Stadt droht ein Bußgeld.
+Nichts bei illegalen Strandhändlern kaufen, auch das kann Bußgeld kosten.
+Waldbrandgefahr: Im Wald nicht rauchen, kein offenes Feuer.
+Mietwagen: Bei Übernahme prüfen, ob Warnweste und die V16-Warnleuchte an Bord sind.`;
+const SEED={zoom:100,active:'pmi',trips:[{id:'pmi',name:'Palma de Mallorca',dates:'10.05. bis 21.05.2027',people:'Unterkunft für 4 Erwachsene und 1 Kind (3 Jahre)',tips:TIPS,bags:0,tickets:3,basePax:3,flight:'dus',car:'van',stay:'',search:SEARCH,stays:STAYS,
+ info:'Preisstand 30.12.2026. Eurowings Basic: nur kleine Tasche, keine Sitzplatzwahl, keine Stornierung. Zahlartgebühr 0 € mit PayPal oder privater EU-Karte.',link:'https://www.billiger-mietwagen.de/',
+ flights:[
+ {id:'dus',name:'Ab Düsseldorf',times:'Hin 06:30, zurück 09:50',price:569.94,bag:42.3,fee:0,note:''},
+ {id:'cgn1',name:'Ab Köln/Bonn, günstig',times:'Hin 19:40, zurück 08:35',price:449.94,bag:42.3,fee:0,note:'Landung 22:00, Mietstation schließt 22:45. Kofferpreis für den Rückflug nicht geprüft.'},
+ {id:'cgn2',name:'Ab Köln/Bonn, entspannter',times:'Hin 17:55, zurück 22:45',price:494.94,bag:42.3,fee:0,note:'Landung in Köln 01:05. Mietwagenpreis und Kofferpreis für diese Zeiten nicht geprüft.'}],
+ cars:[
+ {id:'van',name:'Mercedes T-Klasse o. ä. (Sunny Cars)',details:'5 Sitze, Automatik, freie km, ohne Selbstbeteiligung, mit Kindersitz. 509 € online, 114,95 € vor Ort.',price:623.95,deposit:90,note:'Kaution per Kreditkarte des Hauptfahrers.'},
+ {id:'van0',name:'Van ohne Kaution (Sunny Cars)',details:'Mercedes T-Klasse o. ä., ohne Selbstbeteiligung, freie km, mit Kindersitz.',price:636.95,deposit:0,note:'Sitzzahl bei diesem Angebot vor der Buchung prüfen.'}]
+}]};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const num=v=>{let s=String(v??'').replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)&&n>=0?n:0};
+const str=(v,m=500)=>String(v??'').slice(0,m);
+function clean(d){
+ if(!d||!Array.isArray(d.trips))throw new Error('keine Reisedaten');
+ const list=(a,f)=>(Array.isArray(a)?a:[]).map(f);
+ const up=t=>{if(t.id!=='pmi'||t.tips!==undefined)return t;
+  const q=t.search&&t.search.adults==2&&t.search.children==1?{...t.search,adults:4}:t.search;
+  return {...t,tips:TIPS,search:q,people:t.people==='2 Erwachsene, 1 Kind (3 Jahre)'?'Unterkunft für 4 Erwachsene und 1 Kind (3 Jahre)':t.people,
+   stays:(t.stays||[]).map(h=>({...h,sleeps:h.sleeps??(['muro','pollenca'].includes(h.id)?6:0)}))}};
+ const trips=d.trips.map(t=>t.stays===undefined&&t.id==='pmi'?{...t,stays:STAYS,search:SEARCH}:t).map(up).map(t=>({id:str(t.id)||uid(),name:str(t.name,80)||'Ohne Namen',dates:str(t.dates,80),people:str(t.people,80),info:str(t.info),link:str(t.link),bags:Math.min(9,Math.round(num(t.bags))),flight:str(t.flight),car:str(t.car),stay:str(t.stay),tips:str(t.tips,4000),
+  basePax:Math.max(1,Math.min(20,Math.round(num(t.basePax))||3)),tickets:Math.max(1,Math.min(20,Math.round(num(t.tickets))||3)),
+  search:{place:str(t.search?.place||t.name,80),checkin:str(t.search?.checkin,10),checkout:str(t.search?.checkout,10),adults:Math.max(1,Math.round(+t.search?.adults)||2),children:Math.max(0,Math.round(+t.search?.children)||0),age:Math.min(17,Math.max(0,Math.round(+(t.search?.age??3))||0))},
+  stays:list(t.stays,h=>({id:str(h.id)||uid(),name:str(h.name,80),details:str(h.details),sleeps:Math.min(50,Math.round(num(h.sleeps))),price:+h.price||0,link:str(h.link,800),note:str(h.note)})),
+  flights:list(t.flights,f=>({id:str(f.id)||uid(),name:str(f.name,80),times:str(f.times,80),price:+f.price||0,bag:+f.bag||0,fee:+f.fee||0,note:str(f.note)})),
+  cars:list(t.cars,c=>({id:str(c.id)||uid(),name:str(c.name,80),details:str(c.details),price:+c.price||0,deposit:+c.deposit||0,note:str(c.note)}))}));
+ return {zoom:Math.min(160,Math.max(80,+d.zoom||100)),active:str(d.active),trips};
+}
+let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=clean(SEED)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const trip=()=>S.trips.find(t=>t.id===S.active)||S.trips[0];
+function tipsHtml(t){
+ const l=t.tips.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(!l.length)return '<p class="muted">Noch keine Hinweise für dieses Ziel. Über „Bearbeiten“ ergänzen.</p>';
+ const li=a=>'<ul>'+a.map(x=>`<li>${esc(x.replace(/^!\s*/,''))}</li>`).join('')+'</ul>';
+ const hot=l.filter(x=>x.startsWith('!')),rest=l.filter(x=>!x.startsWith('!'));
+ return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(t.id==='pmi'?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
+}
+function render(){
+ document.documentElement.style.fontSize=S.zoom+'%';
+ const t=trip();if(t)S.active=t.id;
+ $('#tabs').innerHTML=S.trips.map(x=>`<button data-tab="${esc(x.id)}" aria-pressed="${x.id===S.active}">${esc(x.name)}</button>`).join('');
+ if(!t){$('#view').innerHTML='<p>Noch kein Reiseziel. Lege unten das erste an.</p>';return}
+ const f=t.flights.find(x=>x.id===t.flight)||t.flights[0]||{price:0,bag:0,fee:0};
+ const c=t.cars.find(x=>x.id===t.car)||t.cars[0]||{price:0,deposit:0};
+ const h=t.stays.find(x=>x.id===t.stay)||{id:'',price:0};
+ t.flight=f.id;t.car=c.id;t.stay=h.id;
+ const flights=Math.round(f.price*t.tickets/t.basePax*100)/100, s=t.search, party=s.adults+s.children;
+ const bags=t.bags*2*f.bag, total=flights+bags+c.price+h.price+f.fee;
+ const opt=(kind,o,sel,title,sub,price)=>`<label class="opt"><input type="radio" name="${kind}" value="${esc(o.id)}" ${o.id===sel?'checked':''}><div><span class="row"><span>${esc(title)}</span><span>${eur(price)}</span></span><p class="muted">${esc(sub)}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div></label>`;
+ $('#view').innerHTML=`
+ <section class="ticket" aria-live="polite">
+  <div class="top"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.dates)}<br>${esc(t.people)}</p></div>
+  <div class="tear"></div>
+  <div class="stub"><div>Gesamtpreis</div><div class="big">${eur(total)}</div>
+   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.id?eur(h.price):'noch offen'}</dd><dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd><dt>Mietwagen</dt><dd>${eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
+   <dt>Kaution (kommt zurück)</dt><dd>${eur(c.deposit)}</dd><dt><b>Benötigt inkl. Kaution</b></dt><dd><b>${eur(total+c.deposit)}</b></dd></dl></div>
+ </section>
+ ${tipsHtml(t)}
+ <h3>Flugtickets</h3>
+ <div class="step"><button data-pax="-1" aria-label="Ein Ticket weniger">−</button><output>${t.tickets}</output><button data-pax="1" aria-label="Ein Ticket mehr">+</button><span class="muted">Personen im Flugzeug</span></div>
+ ${t.tickets>=5?'<p class="note">Mit 5 Personen ist ein 5-Sitzer voll. Gepäckraum prüfen.</p>':''}
+ <h3>Aufgabekoffer</h3>
+ <div class="step"><button data-bag="-1" aria-label="Ein Koffer weniger">−</button><output>${t.bags}</output><button data-bag="1" aria-label="Ein Koffer mehr">+</button><span class="muted">${eur(f.bag)} je Koffer und Strecke</span></div>
+ <h3>Flug wählen</h3>${t.flights.map(o=>opt('flight',o,t.flight,o.name,o.times,o.price*t.tickets/t.basePax)).join('')||'<p class="muted">Noch kein Flug erfasst.</p>'}
+ <h3>Mietwagen wählen</h3>${t.cars.map(o=>opt('car',o,t.car,o.name,o.details,o.price)).join('')||'<p class="muted">Noch kein Mietwagen erfasst.</p>'}
+ <h3>Unterkunft wählen</h3>
+ ${opt('stay',{id:''},t.stay,'Noch offen','Ohne Unterkunft rechnen',0)}
+ ${t.stays.map(o=>opt('stay',o.sleeps&&o.sleeps<party?{...o,note:'Zu klein: nur für '+o.sleeps+' Personen, ihr seid '+party+'. '+o.note}:o,t.stay,o.name,o.details,o.price)+(/^https:\/\//.test(o.link)?`<p style="margin:-.2rem 0 .9rem"><a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.name)} ansehen</a></p>`:'')).join('')}
+ <h3>Hotels und Airbnb suchen</h3>
+ <form id="search" class="ticket" style="padding:.4rem 1rem 1rem">
+  <label class="f">Ort<input name="place" value="${esc(s.place)}"></label>
+  <div class="two"><label class="f">Anreise<input type="date" name="checkin" value="${esc(s.checkin)}"></label><label class="f">Abreise<input type="date" name="checkout" value="${esc(s.checkout)}"></label>
+  <label class="f">Erwachsene<input type="number" min="1" name="adults" value="${s.adults}"></label><label class="f">Kinder<input type="number" min="0" name="children" value="${s.children}"></label><label class="f">Alter der Kinder<input type="number" min="0" max="17" name="age" value="${s.age}"></label></div>
+  <div class="actions" style="margin:.8rem 0 0"><button class="primary" name="go" value="airbnb">Bei Airbnb suchen</button><button name="go" value="booking">Hotels bei Booking</button><button name="go" value="google">Hotels bei Google</button></div>
+  <p class="muted">Die Suche öffnet die Anbieterseite. Ein gefundenes Angebot trägst du über „Bearbeiten“ ein.</p>
+ </form>
+ <p class="muted">${esc(t.info)}</p>
+ ${/^https:\/\//.test(t.link)?`<p><a href="${esc(t.link)}" target="_blank" rel="noopener">Angebot im Web öffnen</a></p>`:''}
+ <div class="actions"><button data-edit>Bearbeiten</button><button data-copy>Duplizieren</button><button class="danger" data-del>Löschen</button></div>`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const t=trip();
+ if(b.dataset.tab){S.active=b.dataset.tab}
+ else if(b.dataset.bag){t.bags=Math.min(9,Math.max(0,t.bags+ +b.dataset.bag))}
+ else if(b.dataset.pax){t.tickets=Math.min(20,Math.max(1,t.tickets+ +b.dataset.pax))}
+ else if(b.id==='plus'){S.zoom=Math.min(160,S.zoom+10)}
+ else if(b.id==='minus'){S.zoom=Math.max(80,S.zoom-10)}
+ else if(b.id==='add'){return edit(null)}
+ else if(b.id==='backup'){return backup()}
+ else if('edit'in b.dataset){return edit(t)}
+ else if('copy'in b.dataset){const n=structuredClone(t);n.id=uid();n.name+=' (Kopie)';S.trips.push(n);S.active=n.id}
+ else if('del'in b.dataset){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}S.trips=S.trips.filter(x=>x!==t)}
+ else return;
+ save();render();
+});
+$('#view').addEventListener('change',e=>{if(e.target.type!=='radio')return;trip()[e.target.name]=e.target.value;save();render()});
+
+function searchUrl(go,s){
+ const p=new URLSearchParams();
+ if(go==='airbnb'){p.set('adults',s.adults);p.set('children',s.children);if(s.checkin)p.set('checkin',s.checkin);if(s.checkout)p.set('checkout',s.checkout);return `https://www.airbnb.de/s/${encodeURIComponent(s.place)}/homes?${p}`}
+ if(go==='booking'){p.set('ss',s.place);if(s.checkin)p.set('checkin',s.checkin);if(s.checkout)p.set('checkout',s.checkout);p.set('group_adults',s.adults);p.set('group_children',s.children);for(let i=0;i<s.children;i++)p.append('age',s.age);p.set('no_rooms',1);return `https://www.booking.com/searchresults.de.html?${p}`}
+ return 'https://www.google.com/travel/search?'+new URLSearchParams({q:'Hotels in '+s.place})
+}
+const readSearch=f=>{const v=Object.fromEntries(new FormData(f));trip().search={...v,adults:+v.adults||1,children:+v.children||0,age:+v.age||0};save()};
+$('#view').addEventListener('input',e=>{const f=e.target.closest('#search');if(f)readSearch(f)});
+$('#view').addEventListener('submit',e=>{e.preventDefault();readSearch(e.target);const s=trip().search;if(!s.place.trim())return;window.open(searchUrl(e.submitter?.value,s),'_blank','noopener')});
+const HF=[['name','Name der Unterkunft'],['details','Details'],['price','Preis gesamt €',1],['sleeps','Schlafplätze für … Personen',1],['link','Link (https://…)'],['note','Hinweis']];
+const FF=[['name','Bezeichnung'],['times','Zeiten'],['price','Flugpreis gesamt €',1],['bag','Koffer je Strecke €',1],['fee','Zahlartgebühr €',1],['note','Hinweis']];
+const CF=[['name','Fahrzeug'],['details','Details'],['price','Mietpreis gesamt €',1],['deposit','Kaution €',1],['note','Hinweis']];
+const field=([k,l,n],v)=>`<label class="f">${l}<input data-k="${k}" ${n?'inputmode="decimal"':''} value="${esc(n&&v?String(v).replace('.',','):v||'')}"></label>`;
+const group=(kind,defs,o,label)=>`<fieldset data-kind="${kind}" data-id="${esc(o.id||uid())}"><legend>${label}</legend><div class="two">${defs.map(d=>field(d,o[d[0]])).join('')}</div><button type="button" class="danger" data-rm style="margin-top:.6rem">${label} entfernen</button></fieldset>`;
+function edit(t){
+ const d=$('#dlg'),x=t||{flights:[{}],cars:[{}],stays:[]};
+ d.innerHTML=`<form novalidate><h2>${t?'Reiseziel bearbeiten':'Neues Reiseziel'}</h2>
+ ${[['name','Reiseziel'],['dates','Zeitraum'],['people','Reisende'],['basePax','Flugpreise gelten für … Personen'],['info','Hinweise zur Reise'],['link','Link (https://…)']].map(a=>field(a,x[a[0]]??(a[0]==='basePax'?'3':''))).join('')}
+ <label class="f">Achtung und Regeln vor Ort (eine pro Zeile, „!“ davor = Warnung)<textarea data-k="tips" rows="6">${esc(x.tips)}</textarea></label>
+ <div id="fl">${x.flights.map(o=>group('flight',FF,o,'Flug')).join('')}</div><button type="button" id="af">Weiteren Flug hinzufügen</button>
+ <div id="cl">${x.cars.map(o=>group('car',CF,o,'Mietwagen')).join('')}</div><button type="button" id="ac">Weiteren Mietwagen hinzufügen</button>
+ <div id="sl">${x.stays.map(o=>group('stay',HF,o,'Unterkunft')).join('')}</div><button type="button" id="as">Unterkunft hinzufügen</button>
+ <p class="err" role="alert"></p><div class="actions"><button class="primary">Speichern</button><button type="button" id="x">Abbrechen</button></div></form>`;
+ d.showModal();d.scrollTop=0;
+ const form=d.firstElementChild;
+ form.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='x')d.close();
+  if(id==='af')$('#fl').insertAdjacentHTML('beforeend',group('flight',FF,{},'Flug'));
+  if(id==='ac')$('#cl').insertAdjacentHTML('beforeend',group('car',CF,{},'Mietwagen'));
+  if(id==='as')$('#sl').insertAdjacentHTML('beforeend',group('stay',HF,{},'Unterkunft'));
+  if('rm'in e.target.dataset)e.target.closest('fieldset').remove();
+ });
+ form.addEventListener('submit',e=>{e.preventDefault();
+  const n={id:t?t.id:uid(),bags:t?t.bags:0,tickets:t?t.tickets:3,flight:t?.flight,car:t?.car,stay:t?.stay,search:t?.search};
+  form.querySelectorAll(':scope>label input,:scope>label textarea').forEach(i=>n[i.dataset.k]=i.value.trim());
+  if(!n.name){form.querySelector('.err').textContent='Bitte gib ein Reiseziel ein.';return}
+  const read=(kind,defs)=>[...form.querySelectorAll(`[data-kind=${kind}]`)].map(s=>{const o={id:s.dataset.id};defs.forEach(([k,,isn])=>{const v=s.querySelector(`[data-k=${k}]`).value.trim();o[k]=isn?num(v):v});return o}).filter(o=>o.name||o.price);
+  n.flights=read('flight',FF);n.cars=read('car',CF);n.stays=read('stay',HF);
+  if(!t)n.tickets=num(n.basePax)||3;
+  const c=clean({trips:[n]}).trips[0];
+  if(t)S.trips[S.trips.indexOf(t)]=c;else S.trips.push(c);
+  S.active=c.id;d.close();save();render();
+ });
+}
+function backup(){
+ const d=$('#dlg');
+ d.innerHTML=`<h2>Daten sichern / laden</h2><p class="muted">Sichern: Text kopieren oder als Datei speichern. Laden: Datei wählen oder Text einfügen. Laden ersetzt alle Reiseziele.</p>
+ <textarea id="json" rows="8" aria-label="Reisedaten"></textarea><label class="f">Sicherungsdatei wählen<input type="file" id="file" accept=".json,application/json"></label>
+ <p class="err" role="alert"></p><div class="actions"><button type="button" id="cp">Text kopieren</button><button type="button" id="dl">Als Datei speichern</button><button type="button" id="imp" class="primary">Text laden</button><button type="button" id="x">Schließen</button></div>`;
+ const j=$('#json'),m=d.querySelector('.err');j.value=JSON.stringify(S);
+ $('#x').onclick=()=>d.close();
+ $('#cp').onclick=()=>{j.select();navigator.clipboard?.writeText(j.value).then(()=>m.textContent='Kopiert.',()=>m.textContent='Bitte den markierten Text manuell kopieren.')};
+ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j.value],{type:'application/json'}));a.download='urlaubsplaner-reisen.json';a.click()};
+ $('#file').onchange=async e=>{if(e.target.files[0])j.value=await e.target.files[0].text()};
+ $('#imp').onclick=()=>{try{S=clean(JSON.parse(j.value));save();render();d.close()}catch(e){m.textContent='Das sind keine gültigen Reisedaten.'}};
+ d.showModal();
+}
+$('#ver').textContent=VERSION;render();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
