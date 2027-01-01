@@ -88,7 +88,7 @@ summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-ite
 </main>
 <dialog id="dlg"></dialog>
 <script>
-const VERSION='2.0.0', KEY='urlaubsplaner-v1';
+const VERSION='2.2.0', KEY='urlaubsplaner-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const SEARCH={place:'Mallorca',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3};
 const STAYS=[
@@ -171,6 +171,101 @@ function weatherHtml(t){
  <p class="muted">Langjährige Durchschnittswerte, keine Vorhersage. Quellen: ${w.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(', ')}</p></div></div>`;
 }
 SEED.trips.push(COMO,RHO);
+const PAX='Unterkunft für 4 Erwachsene und 1 Kind (3 Jahre)', DATES='10.05. bis 21.05.2027';
+const SRC='Preisstand 01.01.2027. Flüge von den Seiten der Airline (Tagespreise ohne Sitzplatz), Koffer geschätzt 40 € je Stück und Strecke, Mietwagen von billiger-mietwagen.de inklusive Kindersitz und freier Kilometer. ';
+const BM='https://www.billiger-mietwagen.de/de-de/reservation/quotes/';
+const UPDATE={
+ faro:{id:'faro',name:'Faro (Algarve)',dates:DATES,people:PAX,flight:'nrn',car:'focus',stay:'',
+  search:{place:'Altura, Algarve',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3},
+  info:SRC+'Auto ist mit 4 Sitzen gelistet, vor der Buchung auf 5 prüfen. Altura liegt geschätzt 45 bis 60 Minuten vom Flughafen.',
+  link:BM+'8d6db9ba04bcb314f6e04253622bb4c8/products/f006dd65782440b5bd3cd89621a3e04b/stations?ch=3519cc950f41cbec717a163ae5e7b1aa&filter=station_type_airport&filter=car_type_wagon_estate&filter=extra%3Achildseat_1_3',
+  tips:`! Unterkunft: Im Inserat stehen weder Rauch- noch CO-Melder, auch kein Babybett oder Hochstuhl. Beim Gastgeber nachfragen.
+! Mietwagen: Landung 23:20, die Station hat 08 bis 20 Uhr offen. Die 40 € Gebühr ist beim Ford Focus eingerechnet.
+! Notruf: 112.
+Maut: Transponder beim Vermieter 2,15 € pro Tag plus ggf. Steuer, freiwillig und nicht eingerechnet.`,
+  flights:[
+   {id:'nrn',name:'Ab Weeze (Ryanair)',times:'Hin 21:15 bis 23:20, zurück 16:25 bis 20:25',price:455.94,bag:0,fee:0,note:'Beim Abruf nur noch 3 Plätze auf dem Hinflug.'},
+   {id:'dus',name:'Ab Düsseldorf (Eurowings)',times:'Hin 15:25 bis 17:30, zurück 10:00 bis 13:55',price:959.94,bag:0,fee:0,note:'Mietwagenzeiten für diesen Flug nicht geprüft.'}],
+  cars:[
+   {id:'focus',name:'Ford Focus Kombi o. ä. (Sunny Cars)',details:'Freie km, Vollkasko ohne Selbstbeteiligung, Zusatzfahrer, Kindersitz, Shuttle. 555 € plus 40 € außerhalb der Öffnungszeiten.',price:595,deposit:0,note:'Laut Mietbedingungen keine Kaution, die Angebotsseite nennt trotzdem eine Blockung auf der Kreditkarte. Vorher klären. Mindestalter 26.'},
+   {id:'astra',name:'Opel Astra Kombi o. ä.',details:'Kombi mit Kindersitz.',price:577,deposit:400,note:'Gebühr außerhalb der Öffnungszeiten nicht geprüft und nicht eingerechnet.'}],
+  stays:[{id:'altura',sleeps:8,name:'Haus in Altura (Airbnb)',details:'4 Schlafzimmer, Strand ca. 800 m, Superhost.',price:0,link:'https://www.airbnb.de/rooms/23890945?check_in=2027-05-10&check_out=2027-05-21&guests=5&adults=4&children=1',note:'Preis wurde nicht angezeigt, ist also nicht eingerechnet.'}]},
+ pmi:{id:'pmi',flight:'ew',car:'p508',
+  info:SRC+'Die Kombis sind mit 4 Sitzen gelistet, vor der Buchung auf 5 prüfen.',
+  link:BM+'51ea04ca0d605306f8edb26cfecbf6d4?filter=station_type_airport&filter=car_type_wagon_estate&filter=extra%3Achildseat_1_3',
+  flights:[
+   {id:'ew',name:'Ab Düsseldorf (Eurowings)',times:'Hin 14:05 bis 16:25, zurück 09:20 bis 11:40',price:569.94,bag:0,fee:0,note:'Passt zu den Öffnungszeiten 07 bis 19 Uhr. Beim Abruf nur noch 4 Plätze auf dem Rückflug.'},
+   {id:'nrnfr',name:'Ab Weeze (Ryanair)',times:'Hin 16:30 bis 18:50, zurück 09:20 bis 11:45',price:344.94,bag:0,fee:0,note:'Mit Mietwagen zu knapp: Landung 18:50, Station schließt 19:00, danach keine Abholung.'},
+   {id:'cgnfr',name:'Ab Köln/Bonn (Ryanair)',times:'Hin 19:35 bis 21:55, zurück 05:45 bis 08:10',price:323.94,bag:0,fee:0,note:'Nicht mit diesen Mietwagen: Station bei Ankunft und Rückgabe geschlossen.'}],
+  cars:[
+   {id:'p508',name:'Peugeot 508 Kombi o. ä. (Sunny Cars)',details:'Größter Kombi der günstigen Angebote. Selbstbeteiligung wird erstattet. Shuttle, Station 07 bis 19 Uhr.',price:692.5,deposit:200,note:'Keine Abholung außerhalb der Öffnungszeiten. Kaution nur per Kreditkarte, ab 25 Jahren.'},
+   {id:'astrapmi',name:'Opel Astra Kombi o. ä. (Sunny Cars)',details:'Selbstbeteiligung wird erstattet. Shuttle, Station 07 bis 19 Uhr.',price:654.5,deposit:200,note:''},
+   {id:'focuspmi',name:'Ford Focus Kombi Automatik, ohne Kaution',details:'Ohne Selbstbeteiligung.',price:822.35,deposit:0,note:'Öffnungszeiten für dieses Angebot nicht geprüft.'}]},
+ barcelona:{id:'barcelona',name:'Barcelona',dates:DATES,people:PAX,flight:'dus',car:'p508bcn',stay:'',
+  search:{place:'Barcelona',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3},
+  info:SRC+'Kombis meist mit 4 Sitzen gelistet, vor der Buchung auf 5 prüfen. Eine Unterkunft wurde noch nicht gesucht.',
+  link:BM+'61fc4e58d1ac9f3322353f088fd49734?filter=station_type_airport&filter=car_type_wagon_estate&filter=extra%3Achildseat_1_3',
+  tips:`! Mietwagen: Abholung nur von 07:30 bis 23:59 Uhr.
+! Notruf: 112.
+Mietwagen: Bei Übernahme Ausweis, Wohnsitznachweis und Reiseunterlagen vorlegen.`,
+  flights:[
+   {id:'dus',name:'Ab Düsseldorf (Eurowings)',times:'Hin 16:45 bis 18:55, zurück 19:50 bis 22:10',price:629.94,bag:0,fee:0,note:'Passt zu den Öffnungszeiten der Mietstation.'},
+   {id:'cgn',name:'Ab Köln/Bonn (Ryanair)',times:'Hin 22:10 bis 00:20, zurück 17:15 bis 19:35',price:308.94,bag:0,fee:0,note:'Landung nach Stationsschluss: Wagen erst am nächsten Morgen.'},
+   {id:'gro',name:'Ab Weeze nach Girona (Ryanair)',times:'Hin 18:00 bis 20:00, zurück 06:05 bis 08:15',price:272.94,bag:0,fee:0,note:'Girona liegt ca. 100 km entfernt. Die Mietwagen unten gelten nur für den Flughafen Barcelona.'}],
+  cars:[
+   {id:'p508bcn',name:'Peugeot 508 Kombi o. ä. (Sunny Cars)',details:'Selbstbeteiligung wird erstattet. Station im Terminal.',price:506.5,deposit:200,note:'Kaution nur per Kreditkarte, ab 25 Jahren.'},
+   {id:'astrabcn',name:'Opel Astra Kombi o. ä. (Sunny Cars)',details:'Selbstbeteiligung wird erstattet. Station im Terminal.',price:490.5,deposit:200,note:'Öffnungszeiten für dieses Angebot nicht geprüft.'},
+   {id:'astra0sb',name:'Opel Astra Kombi, ohne Selbstbeteiligung',details:'Station im Terminal.',price:647.5,deposit:200,note:''},
+   {id:'megane',name:'Renault Megane Kombi Automatik, ohne Kaution',details:'Ohne Selbstbeteiligung, Shuttlebus.',price:697,deposit:0,note:'Öffnungszeiten für dieses Angebot nicht geprüft.'}]},
+ como:{id:'como',name:'Colico (Comer See)',flight:'nrnbgy',car:'p308',
+  search:{place:'Colico',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3},
+  info:SRC+'Mietwagen ab Flughafen Bergamo, gesucht für 10.05. 12:00 bis 21.05. 09:00. Wagen mit 4 Sitzen gelistet, vor der Buchung auf 5 prüfen. Die gespeicherte Wohnung liegt in Mandello, nicht in Colico.',
+  link:BM+'2d8bac11aaeae6c4ddcca51f741c9425/products/f37ca07d66be4b3c9843bbcf10b56940/stations?ch=dea74336697a8004bdf60444609e65e2&filter=station_type_airport&filter=car_type_wagon_estate&filter=extra%3Achildseat_1_3',
+  flights:[
+   {id:'nrnbgy',name:'Ab Weeze nach Bergamo (Ryanair)',times:'Hin 13:00 bis 14:35, zurück 08:20 bis 09:55',price:329.94,bag:0,fee:0,note:'Rückgabe früh am Morgen: Öffnungszeiten prüfen. Außerhalb kostet 30 € plus Steuer.'},
+   {id:'cgnbgy',name:'Ab Köln/Bonn nach Bergamo (Ryanair)',times:'Hin 05:45 bis 07:10, zurück 21:05 bis 22:30',price:196.62,bag:0,fee:0,note:'Günstigster Flug, aber der Wagen wird einen Tag länger gebraucht. Mietpreis dann höher als angezeigt.'},
+   {id:'dusmxp',name:'Ab Düsseldorf nach Mailand Malpensa (Eurowings)',times:'Hin 14:25 bis 15:55, zurück 12:30 bis 14:00',price:539.94,bag:0,fee:0,note:'Mietwagen ab Malpensa nicht gesucht. Die Preise unten gelten für Bergamo.'}],
+  cars:[
+   {id:'p308',name:'Peugeot 308 Kombi Automatik o. ä. (Sunny Cars)',details:'Ohne Selbstbeteiligung, Terminal, mit Kindersitz.',price:1246.25,deposit:100,note:'Teuer wegen des mitgebuchten Sitzes: Kombis ohne ihn gab es ab ca. 333 € (Bedingungen nicht geprüft).'},
+   {id:'tipobgy',name:'Fiat Tipo Kombi o. ä. (Sunny Cars)',details:'Schaltung, ohne Selbstbeteiligung, mit Kindersitz.',price:1385.27,deposit:100,note:''},
+   {id:'octavia',name:'Skoda Octavia Kombi Automatik (Sunny Cars)',details:'Ohne Selbstbeteiligung, mit Kindersitz.',price:1484,deposit:500,note:''}]}};
+const OLD={pmi:['dus','cgn1','cgn2','van','van0'],como:['ezk','ez','tourneo','c5','espace']};
+function upgrade(){
+ for(const [id,u] of Object.entries(UPDATE)){
+  const i=S.trips.findIndex(t=>t.id===id);
+  if(i<0){const base=id==='pmi'?SEED.trips[0]:id==='como'?COMO:{tickets:3,basePax:3,bags:0,stays:[]};
+   const n=clean({trips:[{...base,...u}]}).trips[0];id==='faro'?S.trips.unshift(n):S.trips.push(n);continue}
+  const t=S.trips[i],own=k=>t[k].filter(x=>!(OLD[id]||[]).includes(x.id)&&!u[k].some(n=>n.id===x.id));
+  const stays=[...t.stays,...(u.stays||[]).filter(n=>!t.stays.some(x=>x.id===n.id))];
+  S.trips[i]=clean({trips:[{...t,...u,stays,stay:t.stay,tips:t.tips||u.tips,flights:[...u.flights,...own('flights')],cars:[...u.cars,...own('cars')]}]}).trips[0];
+ }
+ S.v21=1;
+}
+
+const LIS={id:'lis',name:'Lissabon',dates:DATES,people:PAX,flight:'cgnlis',car:'focuslis',stay:'',tickets:3,basePax:3,bags:2,stays:[],
+ search:{place:'Lissabon',checkin:'2027-05-10',checkout:'2027-05-21',adults:4,children:1,age:3},
+ info:SRC+'Nur Eurowings und Ryanair geprüft. Auto mit 4 Sitzen gelistet, vor der Buchung auf 5 prüfen. Eine Unterkunft wurde noch nicht gesucht.',
+ link:BM+'88ed53d76c6922458ff7bd7921e50d83/products/636a83ba9d8d48ba9dc1d5f5b11d2e49/stations?ch=a8da055ed15bdeb04f118c40a390ab2a&filter=station_type_airport&filter=car_type_wagon_estate&filter=extra%3Achildseat_1_3',
+ tips:`! Maut: Autobahnen oft ohne Mautschalter. Transponder 2,20 € pro Tag, max. 22,20 € plus Steuer, die Maut wird später von der Karte abgebucht. Nicht eingerechnet.
+! Notruf: 112.
+Mietwagen: Mindestalter 25 Jahre. Außerhalb der Öffnungszeiten 35 €.`,
+ flights:[
+  {id:'cgnlis',name:'Ab Köln/Bonn (Eurowings)',times:'Hin 18:15 bis 20:20, zurück 21:05 bis 01:05',price:494.94,bag:40,fee:0,note:'Wagen ist bis 09:00 gebucht, wer ihn länger braucht, zahlt einen 12. Tag. Rückflug: nur noch 4 Plätze. Smart-Tarif mit 23 kg Koffer: Hinflug 129,99 statt 74,99 € pro Person.'},
+  {id:'cgnlisfr',name:'Ab Köln/Bonn (Ryanair)',times:'Hin 21:15 bis 23:25, zurück 09:45 bis 13:40',price:556.29,bag:40,fee:0,note:'Mit Mietwagen ungünstig: Landung nach Stationsschluss (22 Uhr), Rückgabe sehr früh.'},
+  {id:'nrnlis',name:'Ab Weeze (Ryanair)',times:'Hin 11:25 bis 13:25, zurück 17:15 bis 21:05',price:665.94,bag:40,fee:0,note:'Abholzeit passt.'},
+  {id:'duslis',name:'Ab Düsseldorf (Eurowings)',times:'Hin 10:30 bis 12:35, zurück 18:00 bis 21:50',price:704.94,bag:40,fee:0,note:'Abholzeit passt. Rückflug: nur noch 4 Plätze.'}],
+ cars:[
+  {id:'focuslis',name:'Ford Focus Kombi o. ä. (Sunny Cars)',details:'Freie km, ohne Selbstbeteiligung, Zusatzfahrer, Kindersitz, Shuttle. 496 € online plus 55 € Sitz vor Ort. Station 08 bis 22 Uhr.',price:551,deposit:0,note:'Keine Kaution mit Kreditkarte (Debitkarte 200 bis 300 €). Die Angebotsseite nennt trotzdem eine Blockung: vorher klären.'},
+  {id:'astralis',name:'Opel Astra Kombi o. ä. (Sunny Cars)',details:'Ohne Selbstbeteiligung, freie km, Kindersitz, Shuttle.',price:542,deposit:400,note:'Mietbedingungen nicht geprüft.'},
+  {id:'focuslisa',name:'Ford Focus Kombi Automatik (Sunny Cars)',details:'Ohne Selbstbeteiligung, freie km, Kindersitz, Shuttle.',price:698,deposit:0,note:'Mietbedingungen nicht geprüft.'}]};
+// 2 Aufgabekoffer, Schätzpreis je Koffer und Strecke; nur für die mitgelieferten Flüge
+function addBags(){
+ const known=[...Object.values(UPDATE),...[SEED.trips[0],COMO,RHO]].flatMap(t=>t.flights.map(f=>f.id));
+ if(!S.trips.some(t=>t.id==='lis'))S.trips.push(clean({trips:[LIS]}).trips[0]);
+ for(const t of S.trips){t.info=t.info.replace('(Tagespreise, ohne Koffer und Sitzplatz)','(Tagespreise ohne Sitzplatz), Koffer geschätzt 40 € je Stück und Strecke');if(!t.bags)t.bags=2;for(const f of t.flights)if(!f.bag&&known.includes(f.id)&&!(t.id==='rho'&&f.name.includes('mit Aufgabegepäck')))f.bag=40}
+ S.v22=1;
+}
+
 const HOTELS=[
  {name:'Blau Punta Reina, Cala Mandia',pack:2118,room:1927,roomInfo:'Superior-Doppelzimmer mit Balkon, kostenlos stornierbar bis 26.04.2027.',packInfo:'Doppelzimmer, „günstig stornierbar“.',
   owner:'Familienunternehmen: Blau Hotels gehört zur Gruppe Roxa der mallorquinischen Familie Rosselló.',kids:'Miniclub, Wasserpark, Piratenschiff-Pool, Planschbecken, Spielplatz, Babybrei auf Wunsch. Große Anlage mit rund 800 Zimmern.',
@@ -234,18 +329,20 @@ function clean(d){
   flights:list(t.flights,f=>({id:str(f.id)||uid(),name:str(f.name,80),times:str(f.times,80),price:+f.price||0,bag:+f.bag||0,fee:+f.fee||0,note:str(f.note)})),
   cars:list(t.cars,c=>({id:str(c.id)||uid(),name:str(c.name,80),details:str(c.details),price:+c.price||0,deposit:+c.deposit||0,note:str(c.note)}))}));
  const saved=list(d.saved,x=>{try{return {id:str(x.id)||uid(),at:+x.at||Date.now(),total:+x.total||0,trip:clean({trips:[x.trip]}).trips[0]}}catch(e){return null}}).filter(x=>x&&x.trip);
- return {zoom:Math.min(160,Math.max(80,+d.zoom||100)),active:str(d.active),trips,saved};
+ return {...(d.v21?{v21:1}:{}),...(d.v22?{v22:1}:{}),...(d.como?{como:1}:{}),...(d.rho?{rho:1}:{}),zoom:Math.min(160,Math.max(80,+d.zoom||100)),active:str(d.active),trips,saved};
 }
-let S;try{const d=JSON.parse(localStorage.getItem(KEY));S=clean(d);
- for(const n of [COMO,RHO])if(!d[n.id]&&!S.trips.some(t=>t.id===n.id))S.trips.push(clean({trips:[n]}).trips[0]);S.como=S.rho=1}catch(e){S=clean(SEED);S.como=S.rho=1}
+let S,raw=null;try{const d=raw=JSON.parse(localStorage.getItem(KEY));S=clean(d);
+ for(const n of [COMO,RHO])if(!d[n.id]&&!S.trips.some(t=>t.id===n.id))S.trips.push(clean({trips:[n]}).trips[0]);S.como=S.rho=1}catch(e){raw=null;S=clean(SEED);S.como=S.rho=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!raw?.v21){upgrade();save()}
+if(!raw?.v22){addBags();save()}
 const trip=()=>S.trips.find(t=>t.id===S.active)||S.trips[0];
 function tipsHtml(t){
  const l=t.tips.split('\n').map(x=>x.trim()).filter(Boolean);
  if(!l.length)return '<p class="muted">Noch keine Hinweise für dieses Ziel. Über „Bearbeiten“ ergänzen.</p>';
  const li=a=>'<ul>'+a.map(x=>`<li>${esc(x.replace(/^!\s*/,''))}</li>`).join('')+'</ul>';
  const hot=l.filter(x=>x.startsWith('!')),rest=l.filter(x=>!x.startsWith('!'));
- return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(t.id==='pmi'||t.id==='como'||t.id==='rho'?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="'+(t.id==='rho'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/griechenland-sicherheit/211534':t.id==='como'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/italiensicherheit/211322':'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534')+'" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
+ return `<section class="warn">${hot.length?'<h3>Achtung vor Ort</h3>'+li(hot):''}${rest.length?'<details><summary>Regeln und Wissenswertes ('+rest.length+')</summary>'+li(rest)+(['pmi','como','rho'].includes(t.id)?'<p class="muted">Stand 30.12.2026, vor der Reise erneut prüfen: <a href="'+(t.id==='rho'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/griechenland-sicherheit/211534':t.id==='como'?'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/italiensicherheit/211322':'https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/spaniensicherheit/210534')+'" target="_blank" rel="noopener">Auswärtiges Amt</a></p>':'')+'</details>':''}</section>`;
 }
 function render(){
  document.documentElement.style.fontSize=S.zoom+'%';
@@ -258,13 +355,13 @@ function render(){
  t.flight=f.id;t.car=c.id;t.stay=h.id;
  const flights=Math.round(f.price*t.tickets/t.basePax*100)/100, s=t.search, party=s.adults+s.children;
  const bags=t.bags*2*f.bag, total=flights+bags+c.price+h.price+f.fee;
- const opt=(kind,o,sel,title,sub,price)=>`<label class="opt"><input type="radio" name="${kind}" value="${esc(o.id)}" ${o.id===sel?'checked':''}><div>${kind==='stay'?thumb(o):''}<span class="row"><span>${esc(title)}</span><span>${eur(price)}</span></span><p class="muted">${esc(sub)}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div></label>`;
+ const opt=(kind,o,sel,title,sub,price)=>`<label class="opt"><input type="radio" name="${kind}" value="${esc(o.id)}" ${o.id===sel?'checked':''}><div>${kind==='stay'?thumb(o):''}<span class="row"><span>${esc(title)}</span><span>${kind==='stay'&&o.id&&!price?'Preis offen':eur(price)}</span></span><p class="muted">${esc(sub)}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div></label>`;
  $('#view').innerHTML=`
  <section class="ticket" aria-live="polite">
   <div class="top"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.dates)}<br>${esc(t.people)}</p></div>
   <div class="tear"></div>
   <div class="stub"><div>Gesamtpreis</div><div class="big">${eur(total)}</div>
-   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.id?eur(h.price):'noch offen'}</dd>${f.bag?`<dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd>`:''}<dt>Mietwagen</dt><dd>${c.id==='none'?'ohne':eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
+   <dl><dt>Flüge (${t.tickets} Tickets)</dt><dd>${eur(flights)}</dd><dt>Unterkunft</dt><dd>${h.price?eur(h.price):'noch offen'}</dd>${f.bag?`<dt>Koffer (${t.bags}, hin und zurück)</dt><dd>${eur(bags)}</dd>`:''}<dt>Mietwagen</dt><dd>${c.id==='none'?'ohne':eur(c.price)}</dd><dt>Zahlartgebühr</dt><dd>${eur(f.fee)}</dd>
    <dt>Kaution (kommt zurück)</dt><dd>${eur(c.deposit)}</dd><dt><b>Benötigt inkl. Kaution</b></dt><dd><b>${eur(total+c.deposit)}</b></dd></dl></div>
  </section>
  ${tipsHtml(t)}
